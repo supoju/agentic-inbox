@@ -61,6 +61,8 @@ export function toBindingAttachmentContent(content: AttachmentContent): ArrayBuf
 export interface EmailTransportEnv {
 	EMAIL?: SendEmail;
 	OUTBOUND_EMAIL_PROVIDER?: string;
+	/** Exact sender domains explicitly enabled for Mailjet; other domains retain the default. */
+	OUTBOUND_MAILJET_DOMAINS?: string;
 	RESEND_API_KEY?: string;
 	MAILJET_API_KEY?: string;
 	MAILJET_SECRET_KEY?: string;
@@ -254,7 +256,12 @@ export async function sendEmail(
 	params: SendEmailParams,
 	fetcher: typeof fetch = fetch,
 ): Promise<EmailDeliveryResult> {
-	const provider = (env.OUTBOUND_EMAIL_PROVIDER ?? "cloudflare").trim().toLowerCase();
+	const fromEmail = (typeof params.from === "string" ? params.from : params.from.email).trim().toLowerCase();
+	const fromDomain = fromEmail.slice(fromEmail.lastIndexOf("@") + 1);
+	const mailjetDomains = (env.OUTBOUND_MAILJET_DOMAINS ?? "").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
+	const provider = mailjetDomains.includes(fromDomain)
+		? "mailjet"
+		: (env.OUTBOUND_EMAIL_PROVIDER ?? "cloudflare").trim().toLowerCase();
 	if (provider === "resend") {
 		return sendViaResend(env.RESEND_API_KEY, params, fetcher);
 	}

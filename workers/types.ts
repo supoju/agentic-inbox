@@ -12,6 +12,8 @@ export interface Env extends Cloudflare.Env {
 	/** Mailjet v3.1 API credentials; both must be configured as Worker Secrets. */
 	MAILJET_API_KEY?: string;
 	MAILJET_SECRET_KEY?: string;
+	/** Exact comma-separated sender domains enabled for Mailjet; other domains retain the default provider. */
+	OUTBOUND_MAILJET_DOMAINS?: string;
 	/** Existing Gmail destination verified in Cloudflare Email Routing. */
 	INBOUND_FORWARD_TO?: string;
 	/** Read-only token (Zone:Read + Email Routing Rules:Read) for the sync UI. */
